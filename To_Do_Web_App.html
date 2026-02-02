@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do App</title>
+
+    <style>
+/*page styling*/
+        body {
+            font-family:Arial, sans-serif;
+            background: #f4f4f4;
+            text-align:center;
+        }
+/*Main container box*/
+        .container {
+            background:aqua;
+            width:400px;
+            margin:40px auto;
+            padding:20px;
+            border-radius:5px;
+        }
+/*Input feilds and Buttons*/
+        input, button {
+            padding:8px;
+            margin:5px;
+        }
+
+        ul {
+            list-style:none;
+            padding:0;
+        }
+
+        li {
+            background:bisque;
+            padding:8px;
+            margin:5px 0;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .completed {
+            text-decoration:line-through;
+            color:darkkhaki;
+        }
+
+        .actions button {
+            margin-left:3px;
+        }
+    </style>
+</head>
+
+<body>
+<!-- Main app container -->
+<div class="container">
+    <h2>To-Do List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <input type="datetime-local" id="dateInput">
+    <button onclick="addTask()">Add</button>
+<!-- List where tasks will be displayed -->
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+//Array to store all tasks
+    let tasks = [];
+//Function to add a new task
+    function addTask() {
+        let taskText = document.getElementById("taskInput").value;
+        let taskDate = document.getElementById("dateInput").value;
+
+        if (taskText === "") {
+            alert("Enter a task!");
+            return;
+        }
+
+        tasks.push({
+            text: taskText,
+            date: taskDate,
+            completed: false
+        });
+
+        document.getElementById("taskInput").value = "";
+        document.getElementById("dateInput").value = "";
+
+        renderTasks();
+    }
+//Function to display tasks on screen
+    function renderTasks() {
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks.forEach((task, index) => {
+            let li = document.createElement("li");
+
+            let taskInfo = document.createElement("span");
+            taskInfo.innerHTML = task.text + "<br><small>" + task.date + "</small>";
+            if (task.completed) taskInfo.classList.add("completed");
+
+            let actions = document.createElement("div");
+            actions.className = "actions";
+
+            let doneBtn = document.createElement("button");
+            doneBtn.innerText = "✔";
+            doneBtn.onclick = () => toggleTask(index);
+
+            let editBtn = document.createElement("button");
+            editBtn.innerText = "✏";
+            editBtn.onclick = () => editTask(index);
+
+            let delBtn = document.createElement("button");
+            delBtn.innerText = "❌";
+            delBtn.onclick = () => deleteTask(index);
+
+            actions.append(doneBtn, editBtn, delBtn);
+            li.append(taskInfo, actions);
+            list.appendChild(li);
+        });
+    }
+//Function to mark task as completed or not completed
+    function toggleTask(index) {
+        tasks[index].completed = !tasks[index].completed;
+        renderTasks();
+    }
+//Function to edit a task
+    function editTask(index) {
+        let newTask = prompt("Edit task:", tasks[index].text);
+        if (newTask !== null && newTask !== "") {
+            tasks[index].text = newTask;
+            renderTasks();
+        }
+    }
+//Function to delete a task
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        renderTasks();
+    }
+</script>
+
+</body>
+</html>
